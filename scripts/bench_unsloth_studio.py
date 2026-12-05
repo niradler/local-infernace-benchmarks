@@ -73,7 +73,7 @@ def tool_cases():
         ("weather", "What is the weather in Haifa right now?", "get_weather", ["city"]),
         ("add", "Use the add tool to add 17 and 25.", "add", ["a", "b"]),
         ("search", "Search the web for Unsloth Studio changelog.", "search", ["query"]),
-        ("book", "Book a table for Nir, 4 seats, at 19:30.", "book_table", ["name", "seats", "time"]),
+        ("book", "Book a table for Taylor, 4 seats, at 19:30.", "book_table", ["name", "seats", "time"]),
         ("no_capital", "What is the capital of France? Answer with the city only.", None, []),
         ("no_haiku", "Write a one line haiku about rain. Do not use tools.", None, []),
         ("no_math_plain", "Do not use tools. What is 2+2? Reply with the digit only.", None, []),
@@ -152,7 +152,7 @@ passed = 0
 for name, text, expect, fields in tool_cases():
     try:
         obj = post("/v1/chat/completions", {"messages": [{"role": "user", "content": text}], "tools": tools, "temperature": 0, "max_tokens": 200})
-    except Exception as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         print(f"TOOL {name} FAIL {exc}", flush=True)
         continue
     msg = ((obj.get("choices") or [{}])[0].get("message") or {})

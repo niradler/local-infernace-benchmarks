@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 976 600" role="img" aria-labelledby="title desc">
+<title id="title">Local inference results on an RTX 4090</title>
+<desc id="desc">The aligned Qwen 27B run put llama-server first for short decode and Ollama first for prefill. Warm Nomic F16 batches reached 70 to 119 inputs per second in Ollama and 301 to 503 in Unsloth Studio.</desc>
+<rect width="976" height="600" rx="20" fill="#101825"/>
+<g font-family="system-ui,Segoe UI,sans-serif">
+<text x="32" y="48" font-size="28" font-weight="700" fill="#f4f7fc">Local inference on the RTX 4090</text>
+<text x="32" y="78" font-size="15" fill="#b6c3d5">Windows / WSL · i7-14700K · 64 GB RAM · single request</text>
+<rect x="32" y="112" width="446" height="235" rx="13" fill="#1b283a"/>
+<text x="50" y="142" font-size="19" font-weight="700" fill="#f4f7fc">Short-prompt decode</text>
+<text x="50" y="164" font-size="13" fill="#b6c3d5">tokens / second · higher is better</text>
+<text x="50" y="203" font-size="13" fill="#e6edf8">llama-server</text>
+<rect x="166" y="188" width="222" height="20" rx="4" fill="#2c3b50"/>
+<rect x="166" y="188" width="204.79" height="20" rx="4" fill="#62dbb2"/>
+<text x="462" y="203" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">147.6</text>
+<text x="50" y="241" font-size="13" fill="#e6edf8">Ollama</text>
+<rect x="166" y="226" width="222" height="20" rx="4" fill="#2c3b50"/>
+<rect x="166" y="226" width="200.52" height="20" rx="4" fill="#83aafa"/>
+<text x="462" y="241" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">144.52</text>
+<text x="50" y="279" font-size="13" fill="#e6edf8">Unsloth Studio</text>
+<rect x="166" y="264" width="222" height="20" rx="4" fill="#2c3b50"/>
+<rect x="166" y="264" width="136.50" height="20" rx="4" fill="#f1b574"/>
+<text x="462" y="279" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">98.38</text>
+<text x="50" y="328" font-size="13" fill="#b6c3d5">Aligned rerun · 256 generated tokens</text>
+<rect x="498" y="112" width="446" height="235" rx="13" fill="#1b283a"/>
+<text x="516" y="142" font-size="19" font-weight="700" fill="#f4f7fc">Long-prompt prefill</text>
+<text x="516" y="164" font-size="13" fill="#b6c3d5">tokens / second · higher is better</text>
+<text x="516" y="203" font-size="13" fill="#e6edf8">Ollama</text>
+<rect x="632" y="188" width="222" height="20" rx="4" fill="#2c3b50"/>
+<rect x="632" y="188" width="199.54" height="20" rx="4" fill="#83aafa"/>
+<text x="928" y="203" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">2,876.21</text>
+<text x="516" y="241" font-size="13" fill="#e6edf8">Unsloth Studio</text>
+<rect x="632" y="226" width="222" height="20" rx="4" fill="#2c3b50"/>
+<rect x="632" y="226" width="192.62" height="20" rx="4" fill="#f1b574"/>
+<text x="928" y="241" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">2,776.48</text>
+<text x="516" y="279" font-size="13" fill="#e6edf8">llama-server</text>
+<rect x="632" y="264" width="222" height="20" rx="4" fill="#2c3b50"/>
+<rect x="632" y="264" width="191.12" height="20" rx="4" fill="#62dbb2"/>
+<text x="928" y="279" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">2,754.91</text>
+<text x="516" y="328" font-size="13" fill="#b6c3d5">Aligned rerun · roughly 27.5K prompt tokens</text>
+<rect x="32" y="371" width="912" height="204" rx="13" fill="#1b283a"/>
+<text x="50" y="401" font-size="19" font-weight="700" fill="#f4f7fc">Embedding throughput</text>
+<text x="50" y="423" font-size="13" fill="#b6c3d5">inputs / second · two warmed requests per runner</text>
+<text x="50" y="462" font-size="13" fill="#e6edf8">Unsloth Studio</text>
+<rect x="166" y="447" width="688" height="20" rx="4" fill="#2c3b50"/>
+<rect x="564.25" y="447" width="266.96" height="20" rx="4" fill="#f1b574"/>
+<text x="928" y="462" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">301–503</text>
+<text x="50" y="500" font-size="13" fill="#e6edf8">Ollama</text>
+<rect x="166" y="485" width="688" height="20" rx="4" fill="#2c3b50"/>
+<rect x="258.16" y="485" width="65.62" height="20" rx="4" fill="#83aafa"/>
+<text x="928" y="500" text-anchor="end" font-size="13" font-weight="650" fill="#e6edf8">70–119</text>
+<text x="166" y="525" font-size="11" fill="#b6c3d5">0</text>
+<text x="854" y="525" text-anchor="end" font-size="11" fill="#b6c3d5">520</text>
+<text x="50" y="556" font-size="13" fill="#b6c3d5">Matching Nomic Embed Text F16 weights and inputs · batch 32</text>
+</g>
+</svg>

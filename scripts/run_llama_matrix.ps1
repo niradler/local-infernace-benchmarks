@@ -1,12 +1,15 @@
 param(
-  [string]$ModelPath = "C:\Users\nirad\bench-models\qwen3.8-Q4_K_M.gguf",
-  [string]$LlamaServerExe = "C:\Users\nirad\.unsloth\llama.cpp\build\bin\Release\llama-server.exe",
-  [string]$BenchScript = "G:\Projects\local-infernace-benchmarks\scripts\bench_llama_server.py",
+  [Parameter(Mandatory)][string]$ModelPath,
+  [string]$LlamaServerExe = (Join-Path $HOME '.unsloth\llama.cpp\build\bin\Release\llama-server.exe'),
+  [string]$BenchScript = (Join-Path $PSScriptRoot 'bench_llama_server.py'),
   [int]$Port = 8080
 )
 
 $ErrorActionPreference = "Stop"
-$root = "G:\Projects\local-infernace-benchmarks"
+$root = Split-Path -Parent $PSScriptRoot
+$ModelPath = (Resolve-Path -LiteralPath $ModelPath).Path
+$LlamaServerExe = (Resolve-Path -LiteralPath $LlamaServerExe).Path
+$BenchScript = (Resolve-Path -LiteralPath $BenchScript).Path
 $rawDir = Join-Path $root "results\raw"
 New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -36,7 +39,8 @@ function Wait-Health {
 foreach ($cfg in $configs) {
   "CONFIG $($cfg.Name)" | Tee-Object -FilePath $matrixLog -Append
   $args = @(
-    "-m", $ModelPath,
+    "-m", "`"$ModelPath`"",
+    "--host", "127.0.0.1",
     "--port", "$Port",
     "--parallel", "1",
     "--jinja",

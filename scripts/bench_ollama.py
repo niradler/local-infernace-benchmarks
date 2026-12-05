@@ -30,6 +30,7 @@ def vram_mib():
     out = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
         text=True,
+        timeout=3,
     )
     return int(out.strip().splitlines()[0])
 
@@ -38,7 +39,7 @@ def vram_loop():
     while not stop_vram:
         try:
             used = vram_mib()
-        except Exception:
+        except (OSError, ValueError, IndexError, subprocess.SubprocessError):
             time.sleep(0.5)
             continue
         with phase_lock:
@@ -124,7 +125,7 @@ def tool_cases():
         ("weather", "What is the weather in Haifa right now?", "get_weather", ["city"]),
         ("add", "Use the add tool to add 17 and 25.", "add", ["a", "b"]),
         ("search", "Search the web for Unsloth Studio changelog.", "search", ["query"]),
-        ("book", "Book a table for Nir, 4 seats, at 19:30.", "book_table", ["name", "seats", "time"]),
+        ("book", "Book a table for Taylor, 4 seats, at 19:30.", "book_table", ["name", "seats", "time"]),
         ("no_capital", "What is the capital of France? Answer with the city only.", None, []),
         ("no_haiku", "Write a one line haiku about rain. Do not use tools.", None, []),
         ("no_math_plain", "Do not use tools. What is 2+2? Reply with the digit only.", None, []),
@@ -282,9 +283,9 @@ if __name__ == "__main__":
     run_chat()
     try:
         unload_generate(CHAT_MODEL)
-    except Exception:
-        pass
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"UNLOAD_FAIL {exc}", flush=True)
     try:
         run_embed()
-    except Exception as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         print(f"EMBED_FAIL {exc}", flush=True)

@@ -59,7 +59,7 @@ From `\\wsl$\Ubuntu\tmp\ollama-bench-serve.log`:
 
 ### Unsloth Studio
 
-From `C:\Users\nirad\.unsloth\studio\logs\server\server-20261205-005414-pid45904.log`:
+From the Unsloth Studio runtime launch log:
 
 - detected local GGUF model
 - KV cache type `q8_0`
@@ -83,9 +83,7 @@ Conclusion:
 
 ## llama-server optimization matrix
 
-Raw log:
-
-- `results/raw/llama-matrix-20261205-004315.txt`
+The matrix used `scripts/run_llama_matrix.ps1`. The raw run log was kept in the local `results/raw/` directory.
 
 ### Variants tested
 
@@ -148,10 +146,16 @@ Why:
 
 ## Interpretation
 
+The historical short-decode comparison used raw `/completion` for direct llama-server and chat-formatted input for Studio. The underlying server logs recorded **93.9%** MTP draft acceptance for the 147.60 tok/s direct trial and **52.8%** for the 98.38 tok/s Studio trial. Draft acceptance explains part of the decode gap. The different request paths and launch settings leave the cause of the acceptance difference unisolated.
+
 - In this controlled rerun, direct `llama-server` slightly beat Ollama on decode and 32K decode.
 - Ollama still led on prefill throughput.
 - Unsloth Studio remained significantly slower on decode despite aligned core flags.
 - The optimization post helped frame testing order, but one recommendation (`--no-mmap`) was not supported by this llama build and had to be replaced by load-mode variants.
+
+### Saved Studio profile spot check
+
+With the same Q4_K_M weights on a native SSD, the 32K Studio profile without MTP decoded the 256-token counting prompt at **49.00 and 48.86 tok/s**. A repeat using MTP depth four, batch and microbatch 2,048, and q8_0 KV reached **91.98 and 101.62 tok/s**. Native logs showed **47.2% and 54.4%** draft acceptance. The faster profile was saved for the checkpoint. This spot check tested short decode. The earlier Ollama reference of **144.52 tok/s** remains ahead, and the longer workloads were not repeated with MTP in this spot check.
 
 ## Next step
 
