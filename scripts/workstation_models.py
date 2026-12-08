@@ -10,9 +10,11 @@ import socket
 import stat
 import statistics
 import subprocess
+import tempfile
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.benchmark import Client, bench_context, bench_embed, sample_gpu
@@ -106,10 +108,25 @@ def load_registry(path):
             if "gpu_layers" in profile:
                 bounded(profile["gpu_layers"], 0, 999)
             if (
-                profile["kv"] not in {"f16", "q8_0", "q4_0"}
+                profile["kv"] not in {"f16", "q8_0", "q4_0", "fp8", "seal2"}
                 or type(profile["lazy_engram"]) is not bool
             ):
                 raise ValueError("Invalid KV type or Engram setting")
+            if "drafter" in profile and profile["drafter"] not in {"none", "mtp"}:
+                raise ValueError("Unsupported managed drafter")
+            if "vram_budget_gb" in profile:
+                bounded(profile["vram_budget_gb"], 8, 24)
+            if "moe_host_mib" in profile:
+                bounded(profile["moe_host_mib"], 0, 8192)
+            if "vision" in profile and type(profile["vision"]) is not bool:
+                raise ValueError("Vision must be a boolean")
+            if (
+                "default_thinking" in profile
+                and type(profile["default_thinking"]) is not bool
+            ):
+                raise ValueError("Default thinking must be a boolean")
+            if profile.get("vision") and profile.get("vision_projector") not in files:
+                raise ValueError("The vision projector must be a pinned model file")
         workload = item.get("workload", "chat")
         pinned = item.get("pinned", False)
         if workload not in {"chat", "embed"} or type(pinned) is not bool:
@@ -328,6 +345,8 @@ class Runtime:
             return self.client
         self.stop()
         profile = model.profiles[profile_name]
+        if profile["kv"] not in {"f16", "q8_0", "q4_0"}:
+            raise ValueError("This KV format requires the Seppia runtime")
         gpu_layers = profile.get("gpu_layers")
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
@@ -423,6 +442,135 @@ class Runtime:
         code = child.poll()
         self.stop()
         raise RuntimeError(f"Model runtime did not become ready (exit code {code})")
+
+
+class SeppiaRuntime(Runtime):
+    """Own one Seppia worker, reusing the gateway's idle lifecycle."""
+
+    stream_usage = True
+
+    def __init__(self, executable, startup_timeout=180):
+        super().__init__(executable, startup_timeout)
+        self.key_file = None
+
+    def stop(self):
+        super().stop()
+        if self.key_file is not None:
+            plain_path(self.key_file).write_text("expired", encoding="utf-8")
+
+    def supports_images_for(self, model, profile_name):
+        return model.profiles[profile_name].get("vision", False)
+
+    def start(self, model, checkpoint, profile_name, *, stopping=None):
+        if (
+            self.active == model.storage_id
+            and self.profile == profile_name
+            and self.process is not None
+            and self.process.poll() is None
+        ):
+            return self.client
+        self.stop()
+        profile = model.profiles[profile_name]
+        if model.workload != "chat" or profile["kv"] not in {"fp8", "seal2"}:
+            raise ValueError("Seppia requires a chat profile with FP8 or Seal2 KV")
+        model_root = checkpoint.parents[len(Path(model.entrypoint).parts) - 1]
+        vision = profile.get("vision", False)
+        projector = model_root / profile["vision_projector"] if vision else None
+        if projector is not None and not projector.is_file():
+            raise ValueError("The verified vision projector is missing")
+        host_budget = profile.get("moe_host_mib", 0)
+        with socket.socket() as reservation:
+            reservation.bind(("127.0.0.1", 0))
+            port = reservation.getsockname()[1]
+        key = secrets.token_urlsafe(32)
+        # mkdtemp creates a private directory on POSIX and inherits the user's Temp ACL on Windows.
+        # Credentials never enter argv, inherited environment variables, or the model cache.
+        private = Path(tempfile.mkdtemp(prefix="local-inference-keys-"))
+        self.key_file = plain_path(private / f"seppia-{os.getpid()}.key")
+        self.key_file.write_text(key, encoding="utf-8")
+        env = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("LLAMA_ARG_")
+            and not any(
+                word in name.upper()
+                for word in ("TOKEN", "SECRET", "PASSWORD", "API_KEY")
+            )
+        }
+        env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+        args = [
+            str(self.executable),
+            "serve",
+            str(checkpoint),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--model-id",
+            model.alias,
+            "--api-key-file",
+            str(self.key_file),
+            "--cors-origin",
+            "off",
+            "--vision",
+            str(projector) if vision else "off",
+            "--ctx",
+            str(model.context),
+            "--drafter",
+            profile.get("drafter", "mtp"),
+            "--quant",
+            "kv="
+            + ("int8" if profile["kv"] == "fp8" else "seal2")
+            + (",vision=bf16" if vision else ""),
+            "--embed-host",
+            "on",
+            "--vram-budget",
+            f"{profile.get('vram_budget_gb', 21)}gb",
+            "--prefill-chunk",
+            str(profile["batch"]),
+            "--moe-host-mb",
+            str(host_budget) if host_budget else "off",
+            "--kv-host-budget",
+            "off",
+            "--kv-disk",
+            "off",
+            "--qcache-dir",
+            str(model_root.parent / ".seppia-qcache"),
+        ]
+        if stopping is not None and stopping.is_set():
+            self.stop()
+            raise RuntimeError("Workstation is shutting down")
+        LOG.info(
+            "Starting Seppia model=%s context=%s profile=%s",
+            model.alias,
+            model.context,
+            profile_name,
+        )
+        child = self.process = subprocess.Popen(
+            args,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        probe = Client(f"http://127.0.0.1:{port}", key, 2)
+        deadline = time.monotonic() + self.startup_timeout
+        while child.poll() is None and time.monotonic() < deadline:
+            if stopping is not None and stopping.is_set():
+                self.stop()
+                raise RuntimeError("Workstation is shutting down")
+            try:
+                catalog, _ = probe.request("/v1/models")
+            except (OSError, ValueError):
+                time.sleep(0.5)
+                continue
+            if any(row.get("id") == model.alias for row in catalog.get("data", [])):
+                self.active, self.profile = model.storage_id, profile_name
+                self.client = Client(probe.host, key, 600)
+                return self.client
+        code = child.poll()
+        self.stop()
+        raise RuntimeError(f"Seppia did not become ready (exit code {code})")
 
 
 def select_profile(cache, model, host_id):

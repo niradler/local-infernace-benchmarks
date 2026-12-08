@@ -1,0 +1,1473 @@
+{
+  "measurement_date": "2026-12-09",
+  "speed_measurements_thinking": false,
+  "installed_policy_thinking": "default true; explicit client choices respected",
+  "scope": "Short prompts, single active request; these speeds are not full-context or always-thinking task-completion rates. Quality uses three fixtures / nine checked fields.",
+  "ollama_version": "v0.40.21",
+  "seppia_version": "v0.6.3-cu128",
+  "ollama_128k": {
+    "model": "qwen4-parity",
+    "streams": [
+      {
+        "case": "prose",
+        "trial": 1,
+        "prompt_sha256": "290542e4ca825dc273b5b0a38d056becc072b49d0bd3b287a14f1fa3fd7458a0",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 17.634544299999106,
+        "wall_s": 24.143707600000198,
+        "decode_tps_estimate": 78.50624040880102,
+        "server_decode_tps": 78.65884216027906,
+        "usage": {
+          "prompt_tokens": 54,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "code",
+        "trial": 1,
+        "prompt_sha256": "96904945dec786d60ac3495176d750923e45592f295706d6ea5cda8ac2275ff2",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.12173560000155703,
+        "wall_s": 4.5310185000016645,
+        "decode_tps_estimate": 115.8957508875248,
+        "server_decode_tps": 116.11780968245634,
+        "usage": {
+          "prompt_tokens": 66,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "reasoning",
+        "trial": 1,
+        "prompt_sha256": "3db1bf3b9f5a08b9baec529198061494dedff298b616d20d79f23153de5d331a",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.12857010000152513,
+        "wall_s": 4.672952900000382,
+        "decode_tps_estimate": 112.4511082496835,
+        "server_decode_tps": 112.66502290158644,
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "prose",
+        "trial": 2,
+        "prompt_sha256": "7a1b2cc6e9466c794557add08d8d1e00a1b8d20d871d46ec82fa75e462e16b3b",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.11902750000081141,
+        "wall_s": 4.653702200001135,
+        "decode_tps_estimate": 112.69088341562167,
+        "server_decode_tps": 112.90532072939483,
+        "usage": {
+          "prompt_tokens": 54,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "code",
+        "trial": 2,
+        "prompt_sha256": "15b944e4eb5d67d717ad0124563f5a3cea4459fbeb1917b9a556ca67074b39ea",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.13534330000038608,
+        "wall_s": 4.5932188000006136,
+        "decode_tps_estimate": 114.63185441569206,
+        "server_decode_tps": 114.85408819986407,
+        "usage": {
+          "prompt_tokens": 66,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "reasoning",
+        "trial": 2,
+        "prompt_sha256": "cd2566bf0eacb651e1d5ea4672e86cde9855b875fc7d2d04f8d560270b54dee4",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.10345199999937904,
+        "wall_s": 4.634724699997605,
+        "decode_tps_estimate": 112.7765204140168,
+        "server_decode_tps": 112.99195638510484,
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "prose",
+        "trial": 3,
+        "prompt_sha256": "5bb7f5fc7ba3ca25e7e2d410e59433bc8de36b93ac20703dc7954fcc3c9aaf85",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.11449199999697157,
+        "wall_s": 4.638778299999103,
+        "decode_tps_estimate": 112.9519254059235,
+        "server_decode_tps": 113.16755318267165,
+        "usage": {
+          "prompt_tokens": 54,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "code",
+        "trial": 3,
+        "prompt_sha256": "68b17b4c2b41903b6d5885b22fffe74f0e3a482c0ca6a6c5d5b5728a99dd387f",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.1033620999987761,
+        "wall_s": 4.515584899996611,
+        "decode_tps_estimate": 115.81917177640898,
+        "server_decode_tps": 116.04243617496026,
+        "usage": {
+          "prompt_tokens": 66,
+          "completion_tokens": 512
+        }
+      },
+      {
+        "case": "reasoning",
+        "trial": 3,
+        "prompt_sha256": "e88eba0ef9c8ce7984f8d227f37c4b774368af3a376d2805fea2f64c35533ce1",
+        "generated_requested": null,
+        "thinking_requested": null,
+        "ttft_s": 0.11326259999987087,
+        "wall_s": 4.559513999996852,
+        "decode_tps_estimate": 114.93356817272313,
+        "server_decode_tps": 115.15163919033104,
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 512
+        }
+      }
+    ],
+    "quality": [
+      {
+        "case": "dependency schedule",
+        "thinking": "off",
+        "checks": {
+          "starts": true,
+          "finish": true
+        },
+        "actual": {
+          "starts": {
+            "A": 0,
+            "B": 0,
+            "C": 4,
+            "D": 4,
+            "E": 3,
+            "F": 9
+          },
+          "finish": 11
+        },
+        "expected": {
+          "starts": {
+            "A": 0,
+            "B": 0,
+            "C": 4,
+            "D": 4,
+            "E": 3,
+            "F": 9
+          },
+          "finish": 11
+        }
+      },
+      {
+        "case": "constrained allocation",
+        "thinking": "off",
+        "checks": {
+          "items": false,
+          "cost": false,
+          "value": false
+        },
+        "actual": {
+          "items": [
+            "A",
+            "D"
+          ],
+          "cost": 11,
+          "value": 30
+        },
+        "expected": {
+          "items": [
+            "B",
+            "C",
+            "F"
+          ],
+          "cost": 12,
+          "value": 32
+        }
+      },
+      {
+        "case": "long-context stock reconciliation",
+        "thinking": "off",
+        "checks": {
+          "released": true,
+          "closing": false,
+          "packs": false,
+          "remainder": false
+        },
+        "actual": {
+          "released": 204,
+          "closing": 174,
+          "packs": 14,
+          "remainder": 6
+        },
+        "expected": {
+          "released": 204,
+          "closing": 109,
+          "packs": 9,
+          "remainder": 1
+        }
+      },
+      {
+        "case": "dependency schedule",
+        "thinking": "on",
+        "checks": {
+          "starts": true,
+          "finish": true
+        },
+        "actual": {
+          "starts": {
+            "A": 0,
+            "B": 0,
+            "C": 4,
+            "D": 4,
+            "E": 3,
+            "F": 9
+          },
+          "finish": 11
+        },
+        "expected": {
+          "starts": {
+            "A": 0,
+            "B": 0,
+            "C": 4,
+            "D": 4,
+            "E": 3,
+            "F": 9
+          },
+          "finish": 11
+        }
+      },
+      {
+        "case": "constrained allocation",
+        "thinking": "on",
+        "checks": {
+          "items": true,
+          "cost": true,
+          "value": true
+        },
+        "actual": {
+          "items": [
+            "B",
+            "C",
+            "F"
+          ],
+          "cost": 12,
+          "value": 32
+        },
+        "expected": {
+          "items": [
+            "B",
+            "C",
+            "F"
+          ],
+          "cost": 12,
+          "value": 32
+        }
+      },
+      {
+        "case": "long-context stock reconciliation",
+        "thinking": "on",
+        "checks": {
+          "released": true,
+          "closing": false,
+          "packs": true,
+          "remainder": true
+        },
+        "actual": {
+          "released": 204,
+          "closing": 130,
+          "packs": 9,
+          "remainder": 1
+        },
+        "expected": {
+          "released": 204,
+          "closing": 109,
+          "packs": 9,
+          "remainder": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "tool": "add",
+        "expected": {
+          "a": 17,
+          "b": 25
+        },
+        "actual": {
+          "a": 17,
+          "b": 25
+        },
+        "passed": true,
+        "wall_s": 0.9217810000009194,
+        "finish_reason": "tool_calls"
+      },
+      {
+        "tool": "lookup_order",
+        "expected": {
+          "order_id": "B-1042"
+        },
+        "actual": {
+          "order_id": "B-1042"
+        },
+        "passed": true,
+        "wall_s": 0.46495819999836385,
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "vision": {
+      "answer": "```json\n{\n  \"number\": \"7429\",\n  \"shape\": \"ellipse\"\n}\n```",
+      "actual": {
+        "number": "7429",
+        "shape": "ellipse"
+      },
+      "passed": true,
+      "wall_s": 7.977426000001287,
+      "usage": {
+        "prompt_tokens": 439,
+        "completion_tokens": 28
+      }
+    },
+    "gpu_memory": {
+      "baseline_mib": [
+        2010
+      ],
+      "peak_mib": [
+        23749
+      ],
+      "baseline_free_mib": [
+        22133
+      ],
+      "min_free_mib": [
+        394
+      ],
+      "count": 287,
+      "unavailable_count": 0
+    },
+    "host_memory": {
+      "baseline": {
+        "commit_headroom_mib": 31483.62890625,
+        "commit_limit_mib": 70426.53515625,
+        "physical_available_mib": 41034.78515625
+      },
+      "min_commit_headroom_mib": 3120.12109375,
+      "count": 307,
+      "unavailable_count": 0
+    }
+  },
+  "studio_seppia": [
+    {
+      "model": "Qwen4-Daily-Vision-128K-Seppia",
+      "streams": [
+        {
+          "case": "prose",
+          "trial": 1,
+          "prompt_sha256": "290542e4ca825dc273b5b0a38d056becc072b49d0bd3b287a14f1fa3fd7458a0",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.10508109999864246,
+          "wall_s": 2.529488099997252,
+          "decode_tps_estimate": 210.8166169369389,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 512,
+            "total_tokens": 566,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "code",
+          "trial": 1,
+          "prompt_sha256": "96904945dec786d60ac3495176d750923e45592f295706d6ea5cda8ac2275ff2",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.10291719999804627,
+          "wall_s": 2.6716715000002296,
+          "decode_tps_estimate": 198.95982557244358,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 66,
+            "completion_tokens": 512,
+            "total_tokens": 578,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "reasoning",
+          "trial": 1,
+          "prompt_sha256": "3db1bf3b9f5a08b9baec529198061494dedff298b616d20d79f23153de5d331a",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.0819392000012158,
+          "wall_s": 2.577835200001573,
+          "decode_tps_estimate": 204.76684389629008,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 71,
+            "completion_tokens": 512,
+            "total_tokens": 583,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "prose",
+          "trial": 2,
+          "prompt_sha256": "7a1b2cc6e9466c794557add08d8d1e00a1b8d20d871d46ec82fa75e462e16b3b",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.11136160000023665,
+          "wall_s": 2.5340669000033813,
+          "decode_tps_estimate": 210.9556580287544,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 512,
+            "total_tokens": 566,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "code",
+          "trial": 2,
+          "prompt_sha256": "15b944e4eb5d67d717ad0124563f5a3cea4459fbeb1917b9a556ca67074b39ea",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.1293937000009464,
+          "wall_s": 2.6787380000023404,
+          "decode_tps_estimate": 200.47708839169766,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 66,
+            "completion_tokens": 512,
+            "total_tokens": 578,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "reasoning",
+          "trial": 2,
+          "prompt_sha256": "cd2566bf0eacb651e1d5ea4672e86cde9855b875fc7d2d04f8d560270b54dee4",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.08475299999918207,
+          "wall_s": 2.609851000001072,
+          "decode_tps_estimate": 202.4301602080421,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 71,
+            "completion_tokens": 512,
+            "total_tokens": 583,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "prose",
+          "trial": 3,
+          "prompt_sha256": "5bb7f5fc7ba3ca25e7e2d410e59433bc8de36b93ac20703dc7954fcc3c9aaf85",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.08176710000043386,
+          "wall_s": 2.5098867999986396,
+          "decode_tps_estimate": 210.50430487501785,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 512,
+            "total_tokens": 566,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "code",
+          "trial": 3,
+          "prompt_sha256": "68b17b4c2b41903b6d5885b22fffe74f0e3a482c0ca6a6c5d5b5728a99dd387f",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.09219909999956144,
+          "wall_s": 2.645131000001129,
+          "decode_tps_estimate": 200.55711705782167,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 66,
+            "completion_tokens": 512,
+            "total_tokens": 578,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "reasoning",
+          "trial": 3,
+          "prompt_sha256": "e88eba0ef9c8ce7984f8d227f37c4b774368af3a376d2805fea2f64c35533ce1",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.12658420000298065,
+          "wall_s": 2.6050188000008347,
+          "decode_tps_estimate": 206.2095215451582,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 71,
+            "completion_tokens": 512,
+            "total_tokens": 583,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        }
+      ],
+      "quality": [
+        {
+          "case": "dependency schedule",
+          "thinking": "off",
+          "checks": {
+            "starts": true,
+            "finish": true
+          },
+          "actual": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          },
+          "expected": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          }
+        },
+        {
+          "case": "constrained allocation",
+          "thinking": "off",
+          "checks": {
+            "items": false,
+            "cost": false,
+            "value": false
+          },
+          "actual": {
+            "items": [
+              "A",
+              "D"
+            ],
+            "cost": 11,
+            "value": 30
+          },
+          "expected": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          }
+        },
+        {
+          "case": "long-context stock reconciliation",
+          "thinking": "off",
+          "checks": {
+            "released": true,
+            "closing": false,
+            "packs": false,
+            "remainder": false
+          },
+          "actual": {
+            "released": 204,
+            "closing": 174,
+            "packs": 14,
+            "remainder": 6
+          },
+          "expected": {
+            "released": 204,
+            "closing": 109,
+            "packs": 9,
+            "remainder": 1
+          }
+        },
+        {
+          "case": "dependency schedule",
+          "thinking": "on",
+          "checks": {
+            "starts": true,
+            "finish": true
+          },
+          "actual": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          },
+          "expected": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          }
+        },
+        {
+          "case": "constrained allocation",
+          "thinking": "on",
+          "checks": {
+            "items": true,
+            "cost": true,
+            "value": true
+          },
+          "actual": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          },
+          "expected": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          }
+        },
+        {
+          "case": "long-context stock reconciliation",
+          "thinking": "on",
+          "checks": {
+            "released": true,
+            "closing": false,
+            "packs": true,
+            "remainder": true
+          },
+          "actual": {
+            "released": 204,
+            "closing": 130,
+            "packs": 9,
+            "remainder": 1
+          },
+          "expected": {
+            "released": 204,
+            "closing": 109,
+            "packs": 9,
+            "remainder": 1
+          }
+        }
+      ],
+      "tools": [
+        {
+          "tool": "add",
+          "expected": {
+            "a": 17,
+            "b": 25
+          },
+          "actual": {
+            "a": 17,
+            "b": 25
+          },
+          "passed": true,
+          "wall_s": 0.511746399999538,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "tool": "lookup_order",
+          "expected": {
+            "order_id": "B-1042"
+          },
+          "actual": {
+            "order_id": "B-1042"
+          },
+          "passed": true,
+          "wall_s": 0.26840900000024703,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "vision": {
+        "answer": "```json\n{\n  \"number\": 7429,\n  \"shape\": \"ellipse\"\n}\n```",
+        "actual": {
+          "number": 7429,
+          "shape": "ellipse"
+        },
+        "passed": true,
+        "wall_s": 0.32158329999947455,
+        "usage": {
+          "prompt_tokens": 482,
+          "completion_tokens": 28,
+          "total_tokens": 510,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      },
+      "gpu_memory": {
+        "baseline_mib": [
+          1975
+        ],
+        "peak_mib": [
+          20284
+        ],
+        "baseline_free_mib": [
+          22168
+        ],
+        "min_free_mib": [
+          3859
+        ],
+        "count": 84,
+        "unavailable_count": 0
+      },
+      "host_memory": {
+        "baseline": {
+          "commit_headroom_mib": 31761.8828125,
+          "commit_limit_mib": 70426.53515625,
+          "physical_available_mib": 41238.01953125
+        },
+        "min_commit_headroom_mib": 8939.37109375,
+        "count": 90,
+        "unavailable_count": 0
+      }
+    },
+    {
+      "model": "Qwen4-Fast-Text-32K-MTP-Seppia",
+      "streams": [
+        {
+          "case": "prose",
+          "trial": 1,
+          "prompt_sha256": "290542e4ca825dc273b5b0a38d056becc072b49d0bd3b287a14f1fa3fd7458a0",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.06338989999858313,
+          "wall_s": 1.8465677999993204,
+          "decode_tps_estimate": 286.67907259568227,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 512,
+            "total_tokens": 566,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "code",
+          "trial": 1,
+          "prompt_sha256": "96904945dec786d60ac3495176d750923e45592f295706d6ea5cda8ac2275ff2",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.05921970000053989,
+          "wall_s": 1.5362513000000035,
+          "decode_tps_estimate": 346.0877857429162,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 66,
+            "completion_tokens": 512,
+            "total_tokens": 578,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "reasoning",
+          "trial": 1,
+          "prompt_sha256": "3db1bf3b9f5a08b9baec529198061494dedff298b616d20d79f23153de5d331a",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.06717430000207969,
+          "wall_s": 1.7005306999999448,
+          "decode_tps_estimate": 312.9868024307325,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 71,
+            "completion_tokens": 512,
+            "total_tokens": 583,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "prose",
+          "trial": 2,
+          "prompt_sha256": "7a1b2cc6e9466c794557add08d8d1e00a1b8d20d871d46ec82fa75e462e16b3b",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.10203529999853345,
+          "wall_s": 1.8309951999981422,
+          "decode_tps_estimate": 295.6301353443828,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 512,
+            "total_tokens": 566,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "code",
+          "trial": 2,
+          "prompt_sha256": "15b944e4eb5d67d717ad0124563f5a3cea4459fbeb1917b9a556ca67074b39ea",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.08200979999674018,
+          "wall_s": 1.634388599999511,
+          "decode_tps_estimate": 329.2873307117831,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 66,
+            "completion_tokens": 512,
+            "total_tokens": 578,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "reasoning",
+          "trial": 2,
+          "prompt_sha256": "cd2566bf0eacb651e1d5ea4672e86cde9855b875fc7d2d04f8d560270b54dee4",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.06467420000262791,
+          "wall_s": 1.6451531000020623,
+          "decode_tps_estimate": 323.4018789210002,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 71,
+            "completion_tokens": 512,
+            "total_tokens": 583,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "prose",
+          "trial": 3,
+          "prompt_sha256": "5bb7f5fc7ba3ca25e7e2d410e59433bc8de36b93ac20703dc7954fcc3c9aaf85",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.061961399998835986,
+          "wall_s": 1.8401019999982964,
+          "decode_tps_estimate": 287.4576112530598,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 512,
+            "total_tokens": 566,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "code",
+          "trial": 3,
+          "prompt_sha256": "68b17b4c2b41903b6d5885b22fffe74f0e3a482c0ca6a6c5d5b5728a99dd387f",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.058731900000566384,
+          "wall_s": 1.6176324000007298,
+          "decode_tps_estimate": 327.884104839742,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 66,
+            "completion_tokens": 512,
+            "total_tokens": 578,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "case": "reasoning",
+          "trial": 3,
+          "prompt_sha256": "e88eba0ef9c8ce7984f8d227f37c4b774368af3a376d2805fea2f64c35533ce1",
+          "generated_requested": 512,
+          "thinking_requested": false,
+          "ttft_s": 0.0766180999999051,
+          "wall_s": 1.7151740999979666,
+          "decode_tps_estimate": 311.92915362535666,
+          "server_decode_tps": null,
+          "usage": {
+            "prompt_tokens": 71,
+            "completion_tokens": 512,
+            "total_tokens": 583,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        }
+      ],
+      "quality": [
+        {
+          "case": "dependency schedule",
+          "thinking": "off",
+          "checks": {
+            "starts": true,
+            "finish": true
+          },
+          "actual": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          },
+          "expected": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          }
+        },
+        {
+          "case": "constrained allocation",
+          "thinking": "off",
+          "checks": {
+            "items": true,
+            "cost": true,
+            "value": true
+          },
+          "actual": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          },
+          "expected": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          }
+        },
+        {
+          "case": "long-context stock reconciliation",
+          "thinking": "off",
+          "checks": {
+            "released": true,
+            "closing": false,
+            "packs": false,
+            "remainder": false
+          },
+          "actual": {
+            "released": 204,
+            "closing": 222,
+            "packs": 18,
+            "remainder": 6
+          },
+          "expected": {
+            "released": 204,
+            "closing": 109,
+            "packs": 9,
+            "remainder": 1
+          }
+        },
+        {
+          "case": "dependency schedule",
+          "thinking": "on",
+          "checks": {
+            "starts": true,
+            "finish": true
+          },
+          "actual": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          },
+          "expected": {
+            "starts": {
+              "A": 0,
+              "B": 0,
+              "C": 4,
+              "D": 4,
+              "E": 3,
+              "F": 9
+            },
+            "finish": 11
+          }
+        },
+        {
+          "case": "constrained allocation",
+          "thinking": "on",
+          "checks": {
+            "items": true,
+            "cost": true,
+            "value": true
+          },
+          "actual": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          },
+          "expected": {
+            "items": [
+              "B",
+              "C",
+              "F"
+            ],
+            "cost": 12,
+            "value": 32
+          }
+        },
+        {
+          "case": "long-context stock reconciliation",
+          "thinking": "on",
+          "checks": {
+            "released": true,
+            "closing": false,
+            "packs": true,
+            "remainder": true
+          },
+          "actual": {
+            "released": 204,
+            "closing": 130,
+            "packs": 9,
+            "remainder": 1
+          },
+          "expected": {
+            "released": 204,
+            "closing": 109,
+            "packs": 9,
+            "remainder": 1
+          }
+        }
+      ],
+      "tools": [
+        {
+          "tool": "add",
+          "expected": {
+            "a": 17,
+            "b": 25
+          },
+          "actual": {
+            "a": 17,
+            "b": 25
+          },
+          "passed": true,
+          "wall_s": 0.403459400000429,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "tool": "lookup_order",
+          "expected": {
+            "order_id": "B-1042"
+          },
+          "actual": {
+            "order_id": "B-1042"
+          },
+          "passed": true,
+          "wall_s": 0.14849420000246027,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "vision": null,
+      "gpu_memory": {
+        "baseline_mib": [
+          1974
+        ],
+        "peak_mib": [
+          22320
+        ],
+        "baseline_free_mib": [
+          22169
+        ],
+        "min_free_mib": [
+          1823
+        ],
+        "count": 87,
+        "unavailable_count": 0
+      },
+      "host_memory": {
+        "baseline": {
+          "commit_headroom_mib": 31503.76171875,
+          "commit_limit_mib": 70426.53515625,
+          "physical_available_mib": 41023.35546875
+        },
+        "min_commit_headroom_mib": 8993.2578125,
+        "count": 94,
+        "unavailable_count": 0
+      }
+    }
+  ],
+  "daily_128k_retrieval": [
+    {
+      "phase": "retrieval_first",
+      "trial": 1,
+      "wall_s": 11.609444800000347,
+      "prompt_tokens_reported": 129011,
+      "cached_tokens_reported": 0,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    },
+    {
+      "phase": "retrieval_replay",
+      "trial": 1,
+      "wall_s": 0.1825706000017817,
+      "prompt_tokens_reported": 129011,
+      "cached_tokens_reported": 129011,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    },
+    {
+      "phase": "retrieval_first",
+      "trial": 2,
+      "wall_s": 11.547118599999521,
+      "prompt_tokens_reported": 129011,
+      "cached_tokens_reported": 0,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    },
+    {
+      "phase": "retrieval_replay",
+      "trial": 2,
+      "wall_s": 0.18303860000014538,
+      "prompt_tokens_reported": 129011,
+      "cached_tokens_reported": 129011,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    },
+    {
+      "phase": "retrieval_first",
+      "trial": 3,
+      "wall_s": 11.51740140000038,
+      "prompt_tokens_reported": 129011,
+      "cached_tokens_reported": 0,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    },
+    {
+      "phase": "retrieval_replay",
+      "trial": 3,
+      "wall_s": 0.19093599999905564,
+      "prompt_tokens_reported": 129011,
+      "cached_tokens_reported": 129011,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    }
+  ],
+  "long_256k_retrieval": [
+    {
+      "phase": "retrieval_first",
+      "trial": 1,
+      "wall_s": 20.572194500000478,
+      "prompt_tokens_reported": 260826,
+      "cached_tokens_reported": 0,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    },
+    {
+      "phase": "retrieval_replay",
+      "trial": 1,
+      "wall_s": 0.1722066000002087,
+      "prompt_tokens_reported": 260826,
+      "cached_tokens_reported": 260826,
+      "generated_tokens": 30,
+      "draft_tokens": null,
+      "accepted_draft_tokens": null,
+      "prefill_tps": null,
+      "decode_tps": null,
+      "finish_reason": "stop",
+      "markers_found": 3,
+      "retrieval_passed": true
+    }
+  ],
+  "cleanup": {
+    "authentication_negative_checks": {
+      "missing": true,
+      "wrong": true,
+      "fast_image_rejected": true
+    },
+    "ports_listening": {
+      "8087": false,
+      "8091": true,
+      "8888": true,
+      "8891": false,
+      "11435": false
+    },
+    "gpu": [
+      [
+        1974
+      ],
+      [
+        22169
+      ]
+    ],
+    "host": {
+      "commit_headroom_mib": 32033.328125,
+      "commit_limit_mib": 70426.53515625,
+      "physical_available_mib": 41822.31640625
+    },
+    "long_idle_receipt": {
+      "gpu": [
+        [
+          1981
+        ],
+        [
+          22162
+        ]
+      ],
+      "host": {
+        "commit_headroom_mib": 32033.3984375,
+        "commit_limit_mib": 70426.53515625,
+        "physical_available_mib": 41886.484375
+      }
+    }
+  },
+  "historical_superseded_enforcement_proof": {
+    "client_requested_thinking": false,
+    "profile_always_thinking": true,
+    "usage": {
+      "prompt_tokens": 33,
+      "completion_tokens": 229,
+      "total_tokens": 262,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 84
+      }
+    },
+    "message": {
+      "role": "assistant",
+      "content": "**17 \u00d7 23 = 391**\n\n**Why:** Notice that 17 and 23 are equally spaced around 20 \u2014 they're 3 below and 3 above it. So this is a difference of squares:\n\n$$17 \\times 23 = (20-3)(20+3) = 20^2 - 3^2 = 400 - 9 = 391$$\n\n**Check by distribution:** 17 \u00d7 23 = 17 \u00d7 20 + 17 \u00d7 3 = 340 + 51 = 391. \u2713",
+      "reasoning_content": "17 * 23 = 391.\n\nLet me explain briefly: 17 * 23 = 17 * 20 + 17 * 3 = 340 + 51 = 391.\n\nOr (20-3)(20+3) = 400 - 9 = 391. Nice.",
+      "refusal": null
+    },
+    "wall_s": 7.108481200000824
+  },
+  "default_thinking_proof": {
+    "checks": [
+      {
+        "controls": {},
+        "reasoning_tokens": 84,
+        "usage": {
+          "prompt_tokens": 33,
+          "completion_tokens": 229,
+          "total_tokens": 262,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 84
+          }
+        },
+        "wall_s": 7.056193299998995
+      },
+      {
+        "controls": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "reasoning_tokens": 0,
+        "usage": {
+          "prompt_tokens": 34,
+          "completion_tokens": 83,
+          "total_tokens": 117,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "wall_s": 0.4574800000009418
+      }
+    ],
+    "cleanup": {
+      "gpu": [
+        [
+          2284
+        ],
+        [
+          21859
+        ]
+      ],
+      "host": {
+        "commit_headroom_mib": 31721.43359375,
+        "commit_limit_mib": 70426.53515625,
+        "physical_available_mib": 41734.5703125
+      }
+    }
+  }
+}

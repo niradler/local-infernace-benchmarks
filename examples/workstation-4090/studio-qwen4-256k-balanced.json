@@ -1,0 +1,15 @@
+{
+  "max_seq_length": 262144,
+  "load_in_4bit": false,
+  "gpu_memory_mode": "auto",
+  "gpu_layers": -1,
+  "n_cpu_moe": 0,
+  "n_parallel": 1,
+  "n_batch": 1024,
+  "n_ubatch": 512,
+  "cache_type_kv": "q4_0",
+  "speculative_type": "off",
+  "load_mode": "mmap",
+  "disable_vision": false,
+  "llama_extra_args": ["--flash-attn", "on", "--lazy-mode", "on", "--fit-target", "4352", "--fit-ctx", "262144", "--moe-cache-mib", "256"]
+}

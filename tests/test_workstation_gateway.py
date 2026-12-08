@@ -7,14 +7,20 @@ from contextlib import contextmanager
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from scripts import fetch_qwen4
 from scripts.benchmark import Client
 from scripts.workstation_gateway import Gateway
-from scripts.workstation_models import Cache, load_registry, select_profile, tune
+from scripts.workstation_models import (
+    Cache,
+    SeppiaRuntime,
+    load_registry,
+    select_profile,
+    tune,
+)
 
 PAYLOAD = b"disposable checkpoint fixture"
 KEY = "fixture-local-key-0123456789"
@@ -64,6 +70,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.last_body = body
         if self.path == "/v1/chat/completions":
             response = {
                 "model": body["model"],
@@ -248,6 +255,158 @@ class WorkstationLifecycleTests(unittest.TestCase):
             self.assertEqual(
                 select_profile(cache, self.model, "other-machine"), "balanced"
             )
+
+    def test_text_only_rejects_images_before_loading_and_unload_requires_auth(self):
+        runtime = FixtureRuntime(self.origin)
+        runtime.supports_images_for = lambda model, profile: False
+        with (
+            Cache(self.root / "cache", 1).exclusive() as cache,
+            running(Gateway(0, self.models, cache, runtime, KEY)) as address,
+        ):
+            body = {
+                "model": "fixture",
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "image_url",
+                                "image_url": {"url": "data:image/png;base64,AA=="},
+                            }
+                        ],
+                    }
+                ],
+            }
+            request = Request(
+                address + "/v1/chat/completions",
+                data=json.dumps(body).encode(),
+                headers={
+                    "Authorization": f"Bearer {KEY}",
+                    "Content-Type": "application/json",
+                },
+            )
+            with self.assertRaises(HTTPError) as failure:
+                urlopen(request, timeout=5)
+            self.assertEqual(failure.exception.code, 400)
+            failure.exception.close()
+            self.assertEqual(runtime.starts, [])
+            self.assertEqual(self.fixture.downloads, 0)
+            for token, expected in [("bad", 401), (KEY, 200)]:
+                request = Request(
+                    address + "/admin/unload",
+                    data=b"{}",
+                    headers={
+                        "Authorization": f"Bearer {token}",
+                        "Content-Type": "application/json",
+                    },
+                )
+                if expected == 401:
+                    with self.assertRaises(HTTPError) as failure:
+                        urlopen(request, timeout=5)
+                    self.assertEqual(failure.exception.code, expected)
+                    failure.exception.close()
+                else:
+                    with urlopen(request, timeout=5) as reply:
+                        self.assertEqual(json.load(reply), {"status": "idle"})
+
+    def test_seppia_proxy_requests_real_usage_for_studio_streams(self):
+        runtime = FixtureRuntime(self.origin)
+        runtime.stream_usage = True
+        with (
+            Cache(self.root / "cache", 1).exclusive() as cache,
+            running(Gateway(0, self.models, cache, runtime, KEY)) as address,
+        ):
+            self.request(address, stream=True)
+            self.assertEqual(
+                self.fixture.last_body["stream_options"], {"include_usage": True}
+            )
+
+    def test_thinking_defaults_on_and_respects_explicit_client_settings(self):
+        profile = dict(self.model.profiles["balanced"], default_thinking=True)
+        model = replace(self.model, profiles={"balanced": profile})
+        runtime = FixtureRuntime(self.origin)
+        with (
+            Cache(self.root / "cache", 1).exclusive() as cache,
+            running(Gateway(0, {"fixture": model}, cache, runtime, KEY)) as address,
+        ):
+            client = Client(address, KEY, 5)
+            for controls in (
+                {},
+                {"chat_template_kwargs": {"other": 1}},
+                {"chat_template_kwargs": {"enable_thinking": False}},
+                {"chat_template_kwargs": {"enable_thinking": True}},
+                {"enable_thinking": False},
+                {"thinking": False},
+                {"think": False},
+                {"reasoning_effort": "none"},
+            ):
+                with self.subTest(controls=controls):
+                    client.request(
+                        "/v1/chat/completions",
+                        {
+                            "model": "fixture",
+                            "messages": [],
+                            **controls,
+                        },
+                    )
+                    body = self.fixture.last_body
+                    if not controls or controls == {
+                        "chat_template_kwargs": {"other": 1}
+                    }:
+                        self.assertTrue(body["chat_template_kwargs"]["enable_thinking"])
+                        if controls:
+                            self.assertEqual(body["chat_template_kwargs"]["other"], 1)
+                    else:
+                        for field, value in controls.items():
+                            self.assertEqual(body[field], value)
+                        if "chat_template_kwargs" not in controls:
+                            self.assertNotIn("chat_template_kwargs", body)
+
+    def test_seppia_uses_private_key_and_bf16_vision_and_reuses_worker(self):
+        profile = dict(
+            self.model.profiles["balanced"],
+            kv="seal2",
+            vision=True,
+            vision_projector="weights.gguf",
+            drafter="none",
+            vram_budget_gb=19,
+            moe_host_mib=1024,
+        )
+        model = replace(self.model, profiles={"balanced": profile})
+        runtime = SeppiaRuntime(Path(__file__))
+        child = Mock()
+        child.poll.return_value = None
+        with (
+            patch(
+                "scripts.workstation_models.tempfile.mkdtemp",
+                return_value=str(self.root),
+            ),
+            patch(
+                "scripts.workstation_models.subprocess.Popen", return_value=child
+            ) as launch,
+            patch("scripts.workstation_models.Client") as client,
+        ):
+            client.return_value.request.return_value = (
+                {"data": [{"id": "fixture"}]},
+                0,
+            )
+            checkpoint = self.root / "weights.gguf"
+            checkpoint.write_bytes(PAYLOAD)
+            first = runtime.start(model, checkpoint, "balanced")
+            self.assertIs(runtime.start(model, checkpoint, "balanced"), first)
+            launch.assert_called_once()
+            argv = launch.call_args.args[0]
+            key = runtime.key_file.read_text()
+            self.assertNotIn(key, argv)
+            self.assertFalse(
+                any(key in value for value in launch.call_args.kwargs["env"].values())
+            )
+            self.assertEqual(argv[argv.index("--quant") + 1], "kv=seal2,vision=bf16")
+            self.assertEqual(argv[argv.index("--vision") + 1], str(checkpoint))
+            self.assertTrue(runtime.supports_images_for(model, "balanced"))
+            runtime.stop()
+            self.assertEqual(runtime.key_file.read_text(), "expired")
+            child.terminate.assert_called_once()
 
     @contextmanager
     def sample_gpu(self):
