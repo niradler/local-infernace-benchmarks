@@ -1,5 +1,8 @@
 # Local Inference Benchmarks
 
+[December9 installed Studio presets and matched Ollama comparison](results/2026-12-09-daily-setups.md): regular Qwen4 vision128K at about200-211tok/s on short prompts, plus fast MTP32K and long256K options. Includes accuracy limitations, verified NVMe paths and idle cleanup.
+
+
 Choose a model that fits your hardware and a runner that fits your workflow. Use the same benchmark harness across **Ollama**, **llama.cpp’s `llama-server`**, and **Unsloth Studio** to measure chat latency, prefill, decode, embeddings, and device memory. The native llama-server probe also verifies exact context capacity and prefix cache reuse.
 
 ## Pick a runner
@@ -31,7 +34,7 @@ ollama --version
 python scripts/benchmark.py ollama chat --model qwen2.5:3b --version YOUR_VERSION --context 4096 --records 100 --settings "Q4_K_M, 4K context, local" --output results/raw/ollama-3b.json
 ```
 
-The model is a quick-start fixture. For a framework comparison, serve the **same weights** through each runner and keep the context, prompt, template, and generation budget as close as possible. The backend choices are `ollama`, `llama`, and `studio`. Set `--host` for a custom loopback port, and use the `BENCH_API_KEY` environment variable when authentication is enabled. [Qwen2.5 model tag](https://ollama.com/library/qwen2.5:3b) · [Setup and benchmark commands for each runner](scripts/README.md)
+The model is a quick-start fixture. For a framework comparison, serve the **same weights** through each runner and keep the context, prompt, template, and generation budget as close as possible. The backend choices are `ollama`, `llama`, `studio`, `strata`, and generic `openai`. Set `--host` for a custom loopback port, and use the `BENCH_API_KEY` environment variable when authentication is enabled. [Qwen2.5 model tag](https://ollama.com/library/qwen2.5:3b) · [Setup and benchmark commands for each runner](scripts/README.md)
 
 Each run saves its trials and summary to JSON. It records wall latency, reported token counts, available native timing, and sampled GPU memory. A missing native timing stays blank. Embedding runs check the dimensions and a simple cosine ordering. See the [measurement protocol](docs/methodology.md) before comparing runs.
 
@@ -41,6 +44,20 @@ Each run saves its trials and summary to JSON. It records wall latency, reported
 2. Change one setting per run. Try context length, KV cache type, GPU offload, and batch size while holding the checkpoint and prompts fixed.
 3. Compare memory headroom and task reliability alongside speed. Include a near-limit prompt if long context matters and a simple tool call if you use a coding agent.
 4. Save the best stable settings and rerun the same benchmark after a model or runtime update.
+
+Use the `quality` workload to save expected answers, raw responses and per-field
+diffs. Add `--quality-baseline` to expose regressions hidden by tied total scores,
+and explicitly compare thinking modes. For desktop offload trials, set
+`--min-free-vram-mib` and, on Windows, `--min-commit-headroom-mib`. Capture resources
+before and after with `scripts/resource_snapshot.py`. A faster profile with failed
+reasoning remains unqualified. [Native loading, microbatch and quality study](results/2026-12-08-native-loading.md)
+
+December8 follow-up: [optimization matrix](results/2026-12-08-method-matrix.md)
+and [method coverage and exclusions](results/2026-12-08-method-coverage.md).
+The same Qwen4 GGUF reached336tok/s with MTP and580tok/s with DFlash2 on short
+coding streams; full-context memory and quality qualification are separate.
+The requested uncensored alternative is installed as Studio alias
+`qwen4-uncensored`; [verified setup and usage](docs/unsloth-studio-qwen4.md#verified-uncensored-alternative-december-8).
 
 ## Reference results
 

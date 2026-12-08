@@ -1,7 +1,15 @@
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from scripts.benchmark import Client, bench_context, chat_trial, summarize
+from scripts.benchmark import (
+    Client,
+    bench_context,
+    bench_retrieve,
+    chat_trial,
+    sample_gpu,
+    summarize,
+)
 
 
 class ContextFixture:
@@ -34,6 +42,58 @@ class ContextFixture:
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_memory_samples_use_the_driver_free_counter(self):
+        with (
+            patch(
+                "scripts.benchmark.subprocess.check_output",
+                return_value="22875, 1268\n",
+            ) as query,
+            sample_gpu() as memory,
+        ):
+            self.assertEqual(memory["peak_mib"], [22875])
+            self.assertEqual(memory["min_free_mib"], [1268])
+        self.assertIn("--query-gpu=memory.used,memory.free", query.call_args.args[0])
+
+    def test_retrieval_uses_an_identical_replay_and_requires_token_floor(self):
+        requests = []
+
+        def request(route, payload):
+            requests.append((route, payload))
+            return {
+                "model": "fixture",
+                "usage": {"prompt_tokens": 50, "completion_tokens": 18},
+                "choices": [
+                    {
+                        "message": {
+                            "content": "orchid-vault-2741, cobalt-lantern-4917, ember-dock-8362"
+                        }
+                    }
+                ],
+            }, 1.0
+
+        args = SimpleNamespace(
+            model="fixture",
+            records=4,
+            repeat=1,
+            min_prompt_tokens=40,
+            context=4096,
+            generated=64,
+            run_label="fixture",
+            disable_thinking=True,
+        )
+        client = SimpleNamespace(request=request)
+        first, replay = bench_retrieve(client, args)
+        self.assertEqual(requests[0], requests[1])
+        self.assertEqual(
+            requests[0][1]["chat_template_kwargs"], {"enable_thinking": False}
+        )
+        self.assertTrue(first["retrieval_passed"])
+        self.assertEqual(replay["phase"], "retrieval_replay")
+        self.assertIsNone(replay["cached_tokens_reported"])
+        args.min_prompt_tokens = 51
+        with self.assertRaisesRegex(ValueError, "outside the requested range"):
+            list(bench_retrieve(client, args))
+
     def test_should_account_for_full_prompt_and_reused_prefix(self):
         args = SimpleNamespace(
             context=4096, model="qwen4", generated=64, repeat=1, prompt_tokens=None

@@ -18,6 +18,7 @@ from urllib.request import Request
 from scripts.workstation_models import (
     Cache,
     Runtime,
+    SeppiaRuntime,
     bounded,
     load_registry,
     plain_path,
@@ -124,8 +125,14 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, {"status": "ok"})
         elif self.path == "/v1/models":
             models = [
-                {"id": alias, "object": "model", "created": 0, "owned_by": "local"}
-                for alias in self.server.models
+                {
+                    "id": alias,
+                    "object": "model",
+                    "created": 0,
+                    "owned_by": "local",
+                    "context_length": model.context,
+                }
+                for alias, model in self.server.models.items()
             ]
             self.respond(200, {"object": "list", "data": models})
         else:
@@ -178,6 +185,17 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self.authenticated():
             return
+        if self.path == "/admin/unload":
+            app = self.server
+            if not app.active_lock.acquire(timeout=5):
+                self.fail(503, "Workstation is busy", retry_after=5)
+                return
+            try:
+                app.runtime.stop()
+                self.respond(200, {"status": "idle"})
+            finally:
+                app.active_lock.release()
+            return
         if self.path not in ROUTES:
             self.fail(404, "Unknown endpoint")
             return
@@ -207,6 +225,50 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             profile = select_profile(app.cache, model, app.host_id)
+            settings = model.profiles[profile]
+            if "default_thinking" in settings and not any(
+                field in payload
+                for field in (
+                    "enable_thinking",
+                    "thinking",
+                    "think",
+                    "reasoning_effort",
+                    "reasoning",
+                )
+            ):
+                template = payload.get("chat_template_kwargs")
+                if template is None or (
+                    isinstance(template, dict) and "enable_thinking" not in template
+                ):
+                    payload["chat_template_kwargs"] = {
+                        **(template or {}),
+                        "enable_thinking": settings["default_thinking"],
+                    }
+            messages = payload.get("messages")
+            supports_images = (
+                app.runtime.supports_images_for(model, profile)
+                if hasattr(app.runtime, "supports_images_for")
+                else True
+            )
+            if (
+                not supports_images
+                and isinstance(messages, list)
+                and any(
+                    isinstance(message, dict)
+                    and isinstance(message.get("content"), list)
+                    and any(
+                        isinstance(part, dict)
+                        and part.get("type") in {"image_url", "input_image"}
+                        for part in message["content"]
+                    )
+                    for message in messages
+                )
+            ):
+                self.fail(
+                    400,
+                    "This fast text model does not support images; select the vision model",
+                )
+                return
             if app.runtime.active not in {None, model.storage_id}:
                 app.runtime.stop()
             checkpoint = app.cache.ensure(model)
@@ -215,6 +277,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             client = app.runtime.start(model, checkpoint, profile, stopping=app.closing)
             LOG.info("Serving %s from profile %s", model.alias, profile)
+            if payload.get("stream") and getattr(app.runtime, "stream_usage", False):
+                # Studio's Custom provider omits stream_options when proxying a chat.
+                # Keep real engine token accounting available to the UI and API clients.
+                payload["stream_options"] = {"include_usage": True}
             self.relay(client, payload)
         except (BrokenPipeError, ConnectionResetError):
             LOG.info("Connection ended while serving %s", model.alias)
@@ -249,7 +315,11 @@ def serve(args, models, cache):
         handlers=[handler],
         format="%(asctime)s %(levelname)s %(message)s",
     )
-    runtime = Runtime(args.llama_server)
+    runtime = (
+        SeppiaRuntime(args.seppia)
+        if getattr(args, "seppia", None)
+        else Runtime(args.llama_server)
+    )
     with Gateway(
         args.port,
         models,
@@ -291,7 +361,13 @@ def main():
     parser.add_argument("--workers", type=int, default=6)
     commands = parser.add_subparsers(dest="action", required=True)
     launch = commands.add_parser("serve")
-    launch.add_argument("--llama-server", type=Path, required=True)
+    engine = launch.add_mutually_exclusive_group(required=True)
+    engine.add_argument("--llama-server", type=Path)
+    engine.add_argument(
+        "--seppia",
+        type=Path,
+        help="Use a Seppia worker with an FP8 or Seal2 chat profile",
+    )
     launch.add_argument("--port", type=int, default=8090)
     launch.add_argument("--idle-seconds", type=int, default=600)
     launch.add_argument("--enable-eviction", action="store_true")

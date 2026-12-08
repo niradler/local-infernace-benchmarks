@@ -4,7 +4,8 @@
 
 | Script | Purpose |
 | --- | --- |
-| `benchmark.py` | Same chat and embedding workloads across backends, plus an exact-token llama-server context probe |
+| `benchmark.py` | Shared chat, embeddings, retrieval and reasoning guard; exact-token llama-server context probe |
+| `resource_snapshot.py` | Read-only host/GPU memory evidence and optional running-WSL diagnostics |
 | `fetch_qwen4.py` | Download and verify pinned public GGUF shards with resumable ranges |
 
 See `python scripts/benchmark.py --help` for workload and repeat controls. For
@@ -141,6 +142,86 @@ py -3 scripts/bench_unsloth_studio.py
 
 ## Output format
 
+### Reasoning and headroom checks
+
+For an already running Strata endpoint (replace the model and version with the
+served identity), run the shared reasoning fixtures without modifying the server:
+
+```powershell
+python scripts/benchmark.py strata quality --model YOUR_MODEL --version YOUR_VERSION --context 262144 --repeat 1 --settings "same checkpoint; q4_0 KV; both drafters off" --min-free-vram-mib 1536 --min-commit-headroom-mib 4096 --output results/raw/strata-quality.json
+```
+
+Use `studio`, `llama`, `openai` or `ollama` for the other backends. Quality defaults
+to 384 output tokens, streaming to 512, and other workloads to 64. Add a larger `--generated` budget if
+the answers truncate. For OpenAI-compatible endpoints the harness sends
+`chat_template_kwargs.enable_thinking=false`; verify that the runtime honors it.
+The fixed seed does not guarantee identical outputs across runtimes.
+
+For complex reasoning, explicitly compare `--quality-thinking off` and
+`--quality-thinking on` at the same sufficiently large `--generated` budget.
+Verify that the engine honors the requested mode. For a candidate, add
+`--quality-baseline results/raw/baseline-quality.json` with matching cases and
+repetitions. The report lists lost passing fields, improved fields and changed
+answers, including wrong-to-wrong changes hidden by a tied score. Fixture prompt
+hashes are checked when both reports provide them; missing legacy hashes are
+reported as unverified identity. A candidate with incorrect fields still fails
+the absolute guard even if `no_field_regressions` is true.
+
+Capture resource evidence before and after a local run:
+
+```powershell
+python scripts/resource_snapshot.py --include-wsl --output results/raw/resources-before.json
+python scripts/resource_snapshot.py --include-wsl --output results/raw/resources-after.json
+```
+
+The optional WSL probe inspects an already running Docker Desktop distro and does
+not start a stopped distro, stop containers, clear caches or change settings.
+Windows VM working set, Linux available/cache counters and Docker container memory
+are recorded separately. Their numbers have different meanings. Each external
+probe has a timeout, and existing evidence files are preserved.
+
+Use `BENCH_API_KEY` from an existing secure environment reference for authentication.
+The commit floor requires Windows. Both memory floors default to zero (disabled).
+GPU selection defaults to NVIDIA index zero and can be changed with `--gpu-index`.
+The same floors apply to `chat`, `retrieve`, `context` and `embed`. A floor crossing
+or a failed reasoning case produces a nonzero exit and retains the report. Review
+`trials[].diffs` and `summary.quality`; do not promote a candidate on aggregate speed
+or a tied quality score alone. See [measurement limitations](../docs/methodology.md).
+
+### Short streaming generation and transfer mechanics
+
+For an already loaded OpenAI-compatible model, compare prose, coding and
+explanation separately at concurrency one:
+
+```powershell
+python scripts/benchmark.py llama stream --model YOUR_MODEL --version YOUR_VERSION --context 262144 --generated 512 --repeat 3 --settings "exact checkpoint and effective runtime flags" --min-free-vram-mib 1536 --min-commit-headroom-mib 4096 --output results/raw/short-streams.json
+```
+
+The workload requests thinking off and seed 2741. Each case records first output,
+first visible content, total wall time, server-reported output count, raw text and
+the client decode-rate estimate. A missing usage record or incomplete stream fails
+the run. Drafted tokens can arrive in groups; keep native engine timing separately.
+A 256K capacity with a 60-token prompt is a short-input measurement. A capped code
+response is a throughput fixture, not an executable coding-quality pass.
+
+In an existing CUDA-enabled PyTorch environment:
+
+```powershell
+python scripts/benchmark_transfer.py --output results/raw/transfer.json
+```
+
+This alternates pageable/pinned copy order and serial/overlapped copy-plus-GEMM
+schedules, checking values and outputs bit for bit. It reports synthetic bandwidth
+and pipeline time, not a claimed inference-engine gain. It exits after measurement.
+No PyTorch installation or runtime replacement is performed by the script.
+
+When launching a CUDA llama.cpp experiment, require the intended device explicitly
+(for example `--device CUDA0`), inspect `--list-devices` in the exact launch
+environment, and retain memory evidence. `-ngl all` alone can silently run on CPU
+when the CUDA backend's DLL dependencies are missing. The December 8 embedding
+study reproduced this and restored the existing Torch CUDA library path before
+repeating the GPU experiment.
+
 The scripts print:
 
 - `PHASE ...`
@@ -148,3 +229,7 @@ The scripts print:
 - tool-call pass/fail lines
 
 That makes the output easy to save into raw logs and easy to parse later.
+
+### Optional Seppia gateway
+
+`workstation_gateway.py ... serve --seppia PATH` launches one lazy Seppia worker using the existing authenticated loopback/cache/idle lifecycle. Use `examples/workstation-4090/seppia-registry.json` for the qualified4090 presets. `--seppia` and `--llama-server` are mutually exclusive. `POST /admin/unload` is authenticated and releases the worker; `/v1/models` exposes allocated context. See [the installed workstation report](../results/2026-12-09-daily-setups.md) for the exact measurements and current Studio connection.

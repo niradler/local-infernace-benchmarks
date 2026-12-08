@@ -1,5 +1,15 @@
 # Model cache retention, downloads and tuning
 
+## Inventory existing weights first
+
+Run the read-only inventory before downloading a replacement or adding a new scan root. It groups hard-linked files and reports physical bytes and known weight paths. It skips linked directories. A Hugging Face snapshot link can contribute a named weight when its target exists inside the scanned root. The report lists files rather than declaring complete or loadable checkpoints.
+
+```powershell
+python scripts/inventory_local_models.py 'G:/Projects/ml/models' "$HOME/.cache/huggingface/hub"
+```
+
+Review the file format and companion files for each workflow. Use the existing GGUF files from Studio's chat catalog. For a local diffusion checkpoint, Studio's image load request can point to the diffusion transformer, text encoder, and VAE in place. Compare its download plan with those three paths before loading. For speech, confirm the engine accepts the exact checkpoint format before changing a client or downloading a replacement. Save machine-specific inventory JSON under `results/raw`.
+
 ## Retain selected Unsloth Studio downloads
 
 Use the retention helper for re-downloadable models in a Studio-managed Hugging Face cache. It previews exact repository IDs with no cached file access or modification in 90 days. Manually imported GGUF files and repositories omitted from the command are outside its scope. A whole selected repository is eligible at once when all its cached files are old. Use explicit IDs for downloads you are willing to fetch again.
@@ -68,3 +78,35 @@ The preview reports eligible registered files and their size. Adding `--apply` p
 The lifecycle passed an end-to-end smoke test against the installed llama-server using a disposable 1.19 MB CPU GGUF. The first inference downloaded and served it, the retention task evicted it after an aged timestamp and idle unload, and the next inference re-downloaded and served it. [Tiny GGUF used for the smoke test](https://huggingface.co/ggml-org/models-moved/blob/96f460f9c1e2ca43d0adc1c682b832525a2c0ea3/tinyllamas/stories260K.gguf)
 
 The tuner also measured two CPU profiles for the same Nomic F16 GGUF. Both passed the cosine check, and batch 512 won at **0.276 s** median wall time versus **0.291 s** for batch 256. That is a smoke test of profile selection. The larger Qwen4 tuning sweep remains separate. Automated tests also cover authentication, streaming, pinned models, and the exclusive cache lock.
+
+
+## December8 native Ubuntu resource check
+
+The new read-only command distinguishes the selected running distro and its own
+Docker endpoint:
+
+```powershell
+python scripts/resource_snapshot.py --include-wsl --wsl-distro Ubuntu --output results/raw/resources-ubuntu.json
+```
+
+It checks `wsl --list --running` before guest access, never starts a stopped distro,
+and pins native Docker to `unix:///var/run/docker.sock` with inherited Docker host
+and context removed for that subprocess. It does not start Docker Desktop.
+If WSL is unavailable it records that limitation rather than crashing.
+
+At20:02UTC, Ubuntu's host VM working set was1.44GiB and private allocation2.00GiB;
+guest file cache was about200MiB, swap unused, and no containers were running.
+The earlier13GiB observation was therefore not a fixed container allocation.
+Host VM allocation, guest cached/free pages and container cgroups are different
+counters and reclaim at different times. Targeted `posix_fadvise(DONTNEED)` was
+applied only to this study's staged model copies after syncing them; Windows VM
+commit recovered asynchronously. No WSL shutdown, global cache flush or Docker
+prune was used. Raw snapshot: `results/raw/resource-ubuntu-20261208-during-conversion.json`.
+
+## Seppia worker and Studio presets (December9)
+
+`serve --seppia PATH` selects Seppia instead of `--llama-server`; the arguments are mutually exclusive. Use [the pinned Seppia registry](../examples/workstation-4090/seppia-registry.json). Profiles specify FP8/Seal2 KV, drafter none/MTP, GPU/host budgets, and an optional pinned vision projector. Vision uses BF16 explicitly. A text profile rejects image requests before loading any model. Native llama profiles continue to use their existing KV types.
+
+Both engines use the same single-worker ownership, authentication, cache verification and idle lifecycle. A protected `POST /admin/unload` releases the worker immediately; `/v1/models` advertises each allocated context. Seppia streaming explicitly requests real token usage because Studio's Custom proxy omits that upstream option. The worker's secret is stored in a private temporary directory, never argv; it is overwritten on stop. Inherited credential variables are filtered. Model/cache eviction remains opt-in and pinned entries are retained.
+
+The installed workstation uses loopback8091 and120s idle (maintenance every60s); Studio's encrypted Custom connection points to it. All weights are hardlinks to verifiedC:/Models data. [Daily profile measurements and cleanup](../results/2026-12-09-daily-setups.md).
